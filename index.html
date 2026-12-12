@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF4D6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Selector">
+<title>Selector</title>
+<link rel="apple-touch-icon" id="touch-icon">
+<link rel="icon" id="favicon">
+<style>
+  :root {
+    --cream: #FFF4D6;
+    --paper: #FFFDF7;
+    --coral: #FF6B6B;
+    --coral-dark: #E85555;
+    --teal: #1B9AAA;
+    --teal-dark: #147C89;
+    --yellow: #FFD166;
+    --ink: #263238;
+    --muted: #5f6b70;
+    --lavender: #E9DDF7;
+    --radius: 18px;
+    --shadow: 0 4px 0 rgba(38, 50, 56, 0.18);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--cream); color: var(--ink); }
+  body {
+    font-family: ui-rounded, "SF Pro Rounded", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+    touch-action: manipulation;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; }
+  input {
+    font-size: 16px; /* prevents iOS zoom-on-focus */
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--paper);
+    outline: none;
+  }
+  input:focus { border-color: var(--teal); }
+
+  /* ---------- Layout ---------- */
+  header {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; gap: 8px;
+    padding: calc(var(--safe-top) + 12px) 16px 12px;
+    background: var(--cream);
+  }
+  header h1 {
+    flex: 1; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.5px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  header h1.tappable { cursor: pointer; }
+  main { padding: 4px 16px calc(var(--safe-bottom) + 110px); max-width: 720px; margin: 0 auto; }
+  .icon-btn {
+    min-width: 44px; height: 44px; padding: 0 12px; border-radius: 22px;
+    background: var(--paper); border: 2px solid var(--ink); font-weight: 800; font-size: 16px;
+  }
+  .section-title {
+    font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--muted); margin: 22px 0 10px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 12px 18px; border-radius: 14px; font-weight: 800; font-size: 16px;
+    background: var(--teal); color: white; box-shadow: var(--shadow);
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(38,50,56,.18); }
+  .btn.secondary { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); }
+  .btn.danger { background: var(--paper); color: var(--coral-dark); border: 2px solid var(--coral); }
+  .btn.block { width: 100%; }
+  .btn:disabled { opacity: 0.45; }
+
+  /* ---------- Gallery ---------- */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .tile {
+    position: relative; min-height: 120px; padding: 16px; border-radius: 22px;
+    display: flex; flex-direction: column; justify-content: space-between; text-align: left;
+    border: 3px solid var(--ink); box-shadow: var(--shadow);
+  }
+  .tile:active { transform: translateY(2px); }
+  .tile .name { font-size: 19px; font-weight: 800; line-height: 1.15; word-break: break-word; }
+  .tile .count { font-size: 14px; font-weight: 700; opacity: 0.8; }
+  .tile.new { background: transparent; border-style: dashed; box-shadow: none; align-items: center; justify-content: center; font-weight: 800; color: var(--muted); }
+
+  /* ---------- List view ---------- */
+  .add-row { display: flex; gap: 8px; }
+  .add-row input { flex: 1; }
+  .add-row .btn { flex-shrink: 0; }
+  .tags-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 999px; font-weight: 700; font-size: 14px;
+    background: var(--paper); border: 2px solid var(--ink);
+  }
+  .chip .mult { color: var(--teal-dark); font-weight: 800; }
+  .chip.on { background: var(--teal); color: white; border-color: var(--teal-dark); }
+  .chip.on .mult { color: #DFF6F9; }
+  .chip.ghost { border-style: dashed; color: var(--muted); }
+  .chip .from { font-size: 11px; opacity: 0.7; }
+
+  .blobs { display: flex; flex-wrap: wrap; gap: 10px; }
+  .blob {
+    flex: 1 1 140px; max-width: 100%; text-align: left;
+    padding: 12px 14px; border-radius: var(--radius);
+    border: 3px solid var(--ink); box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .blob:active { transform: translateY(2px); }
+  .blob .label { font-weight: 800; font-size: 16px; line-height: 1.2; word-break: break-word; }
+  .blob .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; opacity: 0.85; }
+  .blob .meta .tags { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty { padding: 28px 16px; text-align: center; color: var(--muted); font-weight: 700; border: 2px dashed #c9bfa5; border-radius: var(--radius); }
+
+  .choose-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+    padding: 12px 16px calc(var(--safe-bottom) + 12px);
+    background: linear-gradient(to top, var(--cream) 70%, rgba(255,244,214,0));
+  }
+  .choose-bar .btn {
+    display: flex; width: 100%; max-width: 688px; margin: 0 auto;
+    background: var(--coral); font-size: 20px; padding: 16px; border-radius: 18px;
+    border: 3px solid var(--ink);
+  }
+
+  /* ---------- Sheets ---------- */
+  .backdrop {
+    position: fixed; inset: 0; z-index: 20; background: rgba(38,50,56,.45);
+    display: flex; align-items: flex-end; justify-content: center;
+    animation: fade .15s ease-out;
+  }
+  .sheet {
+    width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+    background: var(--paper); border-radius: 24px 24px 0 0; border: 3px solid var(--ink); border-bottom: 0;
+    padding: 10px 18px calc(var(--safe-bottom) + 20px);
+    animation: slideup .2s ease-out;
+  }
+  .sheet .grabber { width: 44px; height: 5px; border-radius: 3px; background: #d6ccb2; margin: 0 auto 10px; }
+  .sheet h2 { margin: 0 0 14px; font-size: 21px; word-break: break-word; }
+  .sheet h3 { margin: 20px 0 10px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+  .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .toggle input { width: 20px; height: 20px; accent-color: var(--teal); }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+  .swatch { width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--ink); }
+  .swatch.on { outline: 3px solid var(--teal); outline-offset: 3px; }
+
+  /* ---------- Choosing overlay ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 30; background: var(--coral);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    padding: calc(var(--safe-top) + 24px) 24px calc(var(--safe-bottom) + 24px);
+    animation: fade .15s ease-out;
+  }
+  .overlay .title { color: #FFE9A8; font-weight: 800; letter-spacing: 2px; font-size: 15px; }
+  .overlay .card {
+    width: 100%; max-width: 420px; min-height: 140px; padding: 22px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    background: var(--yellow); border: 4px solid var(--ink); border-radius: 26px; box-shadow: 0 6px 0 rgba(0,0,0,.25);
+    font-size: 28px; font-weight: 800; line-height: 1.2; word-break: break-word;
+  }
+  .overlay .card.landed { animation: pop .45s cubic-bezier(.2,1.6,.4,1); }
+  .overlay .hint { color: #FFE9A8; }
+  .overlay .actions { display: flex; gap: 10px; visibility: hidden; }
+  .overlay .actions.show { visibility: visible; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 100px); transform: translateX(-50%);
+    z-index: 40; background: var(--ink); color: white; padding: 10px 16px; border-radius: 12px;
+    font-weight: 700; font-size: 14px; max-width: 90vw; text-align: center; animation: fade .15s;
+  }
+
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes slideup { from { transform: translateY(40px); opacity: .4; } }
+  @keyframes pop { 0% { transform: scale(.8); } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="file-input" hidden>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   Model: same data format as lists.json from the desktop app
+   ===================================================================== */
+
+const STORAGE_KEY = "selector.data.v1";
+const PALETTE = ["#FF6B6B", "#1B9AAA", "#FFD166", "#E9DDF7", "#9AD9E8", "#D9F3E8"];
+const CHOOSE_DURATION_MS = 5000;
+
+function uuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+
+function isPositive(n) { return typeof n === "number" && Number.isFinite(n) && n > 0; }
+
+/** Mirrors SavedList.from_dict: tolerate missing or bad fields. */
+function sanitizeList(raw, index) {
+  const fallbackColor = PALETTE[index % PALETTE.length];
+  const options = [];
+  if (Array.isArray(raw.options)) {
+    for (const o of raw.options) {
+      if (o && typeof o.label === "string") {
+        const w = Number(o.weight ?? 1);
+        options.push({
+          label: o.label,
+          weight: isPositive(w) ? w : 1,
+          tags: Array.isArray(o.tags) ? o.tags.filter((t) => typeof t === "string") : [],
+        });
+      }
+    }
+  }
+  const tag_multipliers = {};
+  if (raw.tag_multipliers && typeof raw.tag_multipliers === "object") {
+    for (const [tag, m] of Object.entries(raw.tag_multipliers)) {
+      const n = Number(m);
+      if (isPositive(n)) tag_multipliers[tag] = n;
+    }
+  }
+  return {
+    id: typeof raw.id === "string" && raw.id ? raw.id : uuid(),
+    name: typeof raw.name === "string" && raw.name.trim() ? raw.name : "Untitled list",
+    color: typeof raw.color === "string" ? raw.color : fallbackColor,
+    options,
+    tag_multipliers,
+  };
+}
+
+function parseData(json) {
+  const lists = json && Array.isArray(json.lists) ? json.lists : [];
+  return lists.filter((l) => l && typeof l === "object").map(sanitizeList);
+}
+
+function defaultLists() {
+  return [{
+    id: uuid(), name: "Drinks", color: PALETTE[0], tag_multipliers: {},
+    options: ["Tea", "Coffee", "Hot chocolate"].map((label) => ({ label, weight: 1, tags: [] })),
+  }];
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return parseData(JSON.parse(raw));
+  } catch (e) { /* fall through to defaults */ }
+  return defaultLists();
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, lists }));
+  } catch (e) {
+    toast("Couldn't save. Storage may be full or disabled.");
+  }
+}
+
+/** Effective weight = base weight × every assigned tag multiplier. */
+function effectiveWeight(list, option) {
+  let w = option.weight;
+  for (const tag of option.tags) w *= list.tag_multipliers[tag] ?? 1;
+  return w;
+}
+
+function odds(list) {
+  const weights = list.options.map((o) => effectiveWeight(list, o));
+  const total = weights.reduce((a, b) => a + b, 0);
+  return weights.map((w) => (total > 0 ? w / total : 0));
+}
+
+/** Weighted random pick; returns an index into list.options. */
+function chooseIndex(list) {
+  const weights = list.options.map((o) => effectiveWeight(list, o));
+  if (!weights.length) throw new Error("Add at least one item before choosing.");
+  if (weights.some((w) => !isPositive(w))) throw new Error("Tag multipliers must produce positive weights.");
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < weights.length; i++) {
+    if (r < weights[i]) return i;
+    r -= weights[i];
+  }
+  return weights.length - 1;
+}
+
+/** A tag's multiplier from any list in the gallery (used when importing a tag across lists). */
+function galleryMultiplier(tag) {
+  for (const l of lists) if (tag in l.tag_multipliers) return l.tag_multipliers[tag];
+  return 1;
+}
+
+/* =====================================================================
+   State
+   ===================================================================== */
+
+let lists = load();
+let currentId = null;
+let showAllTags = false;
+
+const current = () => lists.find((l) => l.id === currentId) || null;
+
+function commit() { save(); render(); }
+
+/* =====================================================================
+   Tiny DOM helpers (textContent only, so labels are never parsed as HTML)
+   ===================================================================== */
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k === "style") Object.assign(node.style, v);
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (k in node) node[k] = v;
+    else node.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c != null && c !== false) node.append(c);
+  return node;
+}
+
+function textColorOn(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+  if (!m) return "var(--ink)";
+  const n = parseInt(m[1], 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
+    c /= 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? "#263238" : "#FFFFFF";
+}
+
+function fmtMult(m) { return "×" + (Math.round(m * 100) / 100); }
+function fmtPct(p) {
+  if (p === 0) return "0%";
+  if (p < 0.01) return "<1%";
+  return Math.round(p * 100) + "%";
+}
+
+let toastTimer;
+function toast(msg) {
+  document.querySelectorAll(".toast").forEach((t) => t.remove());
+  const t = el("div", { class: "toast", text: msg });
+  document.body.append(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), 2600);
+}
+
+/* =====================================================================
+   Bottom sheets (stackable)
+   ===================================================================== */
+
+function openSheet(title, build) {
+  const sheet = el("div", { class: "sheet", role: "dialog", "aria-modal": "true" });
+  const backdrop = el("div", { class: "backdrop" }, sheet);
+  const close = () => backdrop.remove();
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
+  sheet.append(el("div", { class: "grabber" }), el("h2", { text: title }));
+  build(sheet, close);
+  document.body.append(backdrop);
+  const first = sheet.querySelector("input[autofocus]");
+  if (first) setTimeout(() => first.focus(), 50);
+  return close;
+}
+
+function field(labelText, input, hint) {
+  return el("div", { class: "field" },
+    el("label", { text: labelText }), input, hint ? el("p", { class: "hint", text: hint }) : null);
+}
+
+/** One-field text form. onSubmit returns an error string, or nothing on success. */
+function promptSheet({ title, label, value = "", submitText = "Save", onSubmit }) {
+  openSheet(title, (sheet, close) => {
+    const input = el("input", { value, autofocus: true, enterKeyHint: "done" });
+    const submit = () => {
+      const err = onSubmit(input.value.trim());
+      if (err) toast(err); else close();
+    };
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+    sheet.append(
+      field(label, input),
+      el("div", { class: "row" },
+        el("button", { class: "btn secondary", text: "Cancel", onclick: close }),
+        el("button", { class: "btn", text: submitText, onclick: submit })),
+    );
+  });
+}
+
+/* =====================================================================
+   Rendering
+   ===================================================================== */
+
+const app = document.getElementById("app");
+
+function render() {
+  const list = current();
+  if (!list) currentId = null;
+  app.replaceChildren(...(list ? renderList(list) : renderGallery()));
+}
+
+function renderGallery() {
+  const header = el("header", {},
+    el("h1", { text: "Selector" }),
+    el("button", { class: "icon-btn", text: "•••", "aria-label": "Menu", onclick: openGalleryMenu }));
+
+  const tiles = lists.map((l) => {
+    const n = l.options.length;
+    return el("button", {
+      class: "tile", style: { background: l.color, color: textColorOn(l.color) },
+      onclick: () => openList(l.id),
+    },
+      el("div", { class: "name", text: l.name }),
+      el("div", { class: "count", text: `${n} item${n === 1 ? "" : "s"}` }));
+  });
+  tiles.push(el("button", { class: "tile new", text: "+ New list", onclick: newList }));
+
+  return [header, el("main", {},
+    el("div", { class: "section-title", text: "Your lists" }),
+    el("div", { class: "tiles" }, tiles))];
+}
+
+function renderList(list) {
+  const header = el("header", {},
+    el("button", { class: "icon-btn", text: "‹", "aria-label": "Back to lists", onclick: goBack }),
+    el("h1", { class: "tappable", text: list.name, title: "Rename", onclick: () => renameList(list) }),
+    el("button", { class: "icon-btn", text: "•••", "aria-label": "List options", onclick: () => openListMenu(list) }));
+
+  // Add item
+  const input = el("input", { placeholder: "Add an item…", enterKeyHint: "done", "aria-label": "New item" });
+  const add = () => {
+    const label = input.value.trim();
+    if (!label) return;
+    list.options.push({ label, weight: 1, tags: [] });
+    commit();
+    const again = app.querySelector(".add-row input");
+    if (again) again.focus();
+  };
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") add(); });
+  const addRow = el("div", { class: "add-row" }, input, el("button", { class: "btn", text: "Add", onclick: add }));
+
+  // Tags
+  const tagNames = Object.keys(list.tag_multipliers).sort((a, b) => a.localeCompare(b));
+  const tagsRow = el("div", { class: "tags-row" },
+    tagNames.map((t) => el("button", { class: "chip", onclick: () => openTagForm(list, t) },
+      el("span", { text: t }), el("span", { class: "mult", text: fmtMult(list.tag_multipliers[t]) }))),
+    el("button", { class: "chip ghost", text: "+ New tag", onclick: () => openTagForm(list, null) }));
+
+  // Items
+  const pct = odds(list);
+  const blobs = list.options.length
+    ? el("div", { class: "blobs" }, list.options.map((o, i) => {
+        const color = PALETTE[i % PALETTE.length];
+        return el("button", {
+          class: "blob", style: { background: color, color: textColorOn(color) },
+          onclick: () => openItemSheet(list, i),
+        },
+          el("span", { class: "label", text: o.label }),
+          el("span", { class: "meta" },
+            el("span", { class: "tags", text: o.tags.join(" · ") }),
+            el("span", { text: fmtPct(pct[i]) })));
+      }))
+    : el("div", { class: "empty", text: "No items yet. Add a few above, then let the randomizer pick." });
+
+  const n = list.options.length;
+  const chooseBar = el("div", { class: "choose-bar" },
+    el("button", { class: "btn", text: "Choose for me!", disabled: n === 0, onclick: () => runChoose(list) }));
+
+  return [header, el("main", {},
+    addRow,
+    el("div", { class: "section-title", text: "Tags" }), tagsRow,
+    el("div", { class: "section-title", text: `Items · ${n}` }), blobs,
+  ), chooseBar];
+}
+
+/* =====================================================================
+   Navigation (uses history so the phone's back gesture works)
+   ===================================================================== */
+
+function openList(id) {
+  currentId = id;
+  history.pushState({ list: id }, "");
+  render();
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  if (history.state && history.state.list) history.back();
+  else { currentId = null; render(); }
+}
+
+window.addEventListener("popstate", (e) => {
+  document.querySelectorAll(".backdrop, .overlay").forEach((n) => n.remove());
+  currentId = (e.state && e.state.list) || null;
+  render();
+});
+
+/* =====================================================================
+   List actions
+   ===================================================================== */
+
+function newList() {
+  promptSheet({
+    title: "New list", label: "Name", submitText: "Create",
+    onSubmit: (name) => {
+      if (!name) return "Give the list a name.";
+      const used = new Set(lists.map((l) => l.color));
+      const color = PALETTE.find((c) => !used.has(c)) || PALETTE[lists.length % PALETTE.length];
+      const l = { id: uuid(), name, color, options: [], tag_multipliers: {} };
+      lists.push(l);
+      save();
+      openList(l.id);
+    },
+  });
+}
+
+function renameList(list) {
+  promptSheet({
+    title: "Rename list", label: "Name", value: list.name,
+    onSubmit: (name) => {
+      if (!name) return "The name can't be empty.";
+      list.name = name; commit();
+    },
+  });
+}
+
+function openListMenu(list) {
+  openSheet(list.name, (sheet, close) => {
+    sheet.append(
+      el("h3", { text: "Color" }),
+      el("div", { class: "swatches" }, PALETTE.map((c) => el("button", {
+        class: "swatch" + (c === list.color ? " on" : ""), style: { background: c }, "aria-label": c,
+        onclick: () => { list.color = c; commit(); close(); },
+      }))),
+      el("h3", { text: "Actions" }),
+      el("div", { class: "stack" },
+        el("button", { class: "btn secondary block", text: "Rename", onclick: () => { close(); renameList(list); } }),
+        el("button", { class: "btn secondary block", text: "Duplicate", onclick: () => {
+          const copy = JSON.parse(JSON.stringify(list));
+          copy.id = uuid(); copy.name = list.name + " copy";
+          lists.splice(lists.indexOf(list) + 1, 0, copy);
+          save(); close(); goBack(); toast("Duplicated");
+        } }),
+        el("button", { class: "btn danger block", text: "Delete list", onclick: () => {
+          if (!confirm(`Delete “${list.name}”? This can't be undone.`)) return;
+          lists = lists.filter((l) => l !== list);
+          if (!lists.length) lists = defaultLists();
+          save(); close(); goBack();
+        } })),
+    );
+  });
+}
+
+/* =====================================================================
+   Item sheet: rename, weight, tags, delete
+   ===================================================================== */
+
+function availableTags(list) {
+  const names = new Set(Object.keys(list.tag_multipliers));
+  if (showAllTags) for (const l of lists) Object.keys(l.tag_multipliers).forEach((t) => names.add(t));
+  return [...names].sort((a, b) => a.localeCompare(b));
+}
+
+function openItemSheet(list, index) {
+  const opt = list.options[index];
+  openSheet(opt.label, (sheet, close) => {
+    const nameInput = el("input", { value: opt.label });
+    const weightInput = el("input", { value: String(opt.weight), inputMode: "decimal" });
+
+    const saveItem = () => {
+      const label = nameInput.value.trim();
+      const weight = Number(weightInput.value);
+      if (!label) return toast("The item needs a name.");
+      if (!isPositive(weight)) return toast("Weight must be a number greater than 0.");
+      opt.label = label; opt.weight = weight;
+      commit(); close();
+    };
+
+    const tagBox = el("div", { class: "tags-row" });
+    const drawTags = () => {
+      const names = availableTags(list);
+      tagBox.replaceChildren(
+        ...names.map((t) => {
+          const on = opt.tags.includes(t);
+          const local = t in list.tag_multipliers;
+          const m = local ? list.tag_multipliers[t] : galleryMultiplier(t);
+          return el("button", {
+            class: "chip" + (on ? " on" : ""), "aria-pressed": String(on),
+            onclick: () => {
+              if (on) opt.tags = opt.tags.filter((x) => x !== t);
+              else {
+                opt.tags.push(t);
+                if (!local) list.tag_multipliers[t] = m; // import multiplier from the other list
+              }
+              commit(); drawTags();
+            },
+          }, el("span", { text: t }), el("span", { class: "mult", text: fmtMult(m) }),
+             local ? null : el("span", { class: "from", text: "other list" }));
+        }),
+        el("button", { class: "chip ghost", text: "+ New tag", onclick: () => openTagForm(list, null, (t) => {
+          if (!opt.tags.includes(t)) opt.tags.push(t);
+          commit(); drawTags();
+        }) }),
+      );
+    };
+    drawTags();
+
+    const allToggle = el("input", { type: "checkbox", checked: showAllTags, onchange: (e) => {
+      showAllTags = e.target.checked; drawTags();
+    } });
+
+    sheet.append(
+      field("Name", nameInput),
+      field("Base weight", weightInput, "1 is normal. Tags multiply on top of this."),
+      el("button", { class: "btn block", text: "Save changes", onclick: saveItem }),
+      el("h3", { text: "Tags · tap to toggle" }),
+      el("label", { class: "toggle" }, allToggle, "Show tags from all lists"),
+      tagBox,
+      el("h3", { text: "Danger zone" }),
+      el("button", { class: "btn danger block", text: "Delete item", onclick: () => {
+        list.options.splice(list.options.indexOf(opt), 1);
+        commit(); close();
+      } }),
+    );
+  });
+}
+
+/* =====================================================================
+   Tag create / edit
+   ===================================================================== */
+
+function openTagForm(list, existing, onCreated) {
+  const isEdit = existing != null;
+  openSheet(isEdit ? `Tag: ${existing}` : "New tag", (sheet, close) => {
+    const nameInput = el("input", { value: existing || "", autofocus: !isEdit });
+    const multInput = el("input", {
+      value: String(isEdit ? list.tag_multipliers[existing] : 1), inputMode: "decimal",
+    });
+
+    const submit = () => {
+      const name = nameInput.value.trim();
+      const mult = Number(multInput.value);
+      if (!name) return toast("Give the tag a name.");
+      if (!isPositive(mult)) return toast("Multiplier must be a number greater than 0.");
+
+      if (!isEdit) {
+        if (name in list.tag_multipliers) {
+          toast(`“${name}” already exists. Kept its ${fmtMult(list.tag_multipliers[name])}`);
+        } else {
+          list.tag_multipliers[name] = mult;
+        }
+        close();
+        if (onCreated) onCreated(name); else commit();
+        return;
+      }
+
+      if (name !== existing) {
+        if (name in list.tag_multipliers) return toast("A tag with that name already exists.");
+        delete list.tag_multipliers[existing];
+        for (const o of list.options) o.tags = o.tags.map((t) => (t === existing ? name : t));
+      }
+      list.tag_multipliers[name] = mult;
+      commit(); close();
+    };
+
+    sheet.append(
+      field("Name", nameInput),
+      field("Multiplier", multInput, "0.5 = half as likely · 2 = twice as likely · stacks with other tags"),
+      el("div", { class: "row" },
+        el("button", { class: "btn secondary", text: "Cancel", onclick: close }),
+        el("button", { class: "btn", text: isEdit ? "Save" : "Create", onclick: submit })),
+    );
+
+    if (isEdit) {
+      const used = list.options.filter((o) => o.tags.includes(existing)).length;
+      sheet.append(
+        el("h3", { text: `Used by ${used} item${used === 1 ? "" : "s"}` }),
+        el("button", { class: "btn danger block", text: "Delete tag", onclick: () => {
+          if (used && !confirm(`Remove “${existing}” from ${used} item${used === 1 ? "" : "s"}?`)) return;
+          delete list.tag_multipliers[existing];
+          for (const o of list.options) o.tags = o.tags.filter((t) => t !== existing);
+          commit(); close();
+        } }),
+      );
+    }
+  });
+}
+
+/* =====================================================================
+   Choosing: slot-machine cycle that slows down, then lands on the pick
+   ===================================================================== */
+
+function runChoose(list) {
+  let target;
+  try { target = chooseIndex(list); } catch (e) { return toast(e.message); }
+
+  const n = list.options.length;
+  const title = el("div", { class: "title", text: "CHOOSING…" });
+  const card = el("div", { class: "card", text: "…" });
+  const skipHint = el("p", { class: "hint", text: "Tap the card to skip" });
+  const actions = el("div", { class: "actions" },
+    el("button", { class: "btn secondary", text: "Close", onclick: () => overlay.remove() }),
+    el("button", { class: "btn", text: "Again", onclick: () => { overlay.remove(); runChoose(list); } }));
+  const overlay = el("div", { class: "overlay", role: "dialog", "aria-live": "polite" }, title, card, skipHint, actions);
+  document.body.append(overlay);
+
+  const buzz = (ms) => { if (navigator.vibrate) navigator.vibrate(ms); };
+  const start = performance.now();
+  let i = Math.floor(Math.random() * n);
+  let timer = null;
+  let done = false;
+
+  const finish = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    title.textContent = "THE RANDOMIZER CHOSE";
+    card.textContent = list.options[target].label;
+    card.classList.add("landed");
+    skipHint.remove();
+    actions.classList.add("show");
+    buzz(40);
+  };
+
+  const tick = () => {
+    if (done || !overlay.isConnected) return;
+    const t = performance.now() - start;
+    if (t >= CHOOSE_DURATION_MS) return finish();
+    i = (i + 1) % n;
+    card.textContent = list.options[i].label;
+    buzz(4);
+    const progress = t / CHOOSE_DURATION_MS;
+    timer = setTimeout(tick, 60 + 340 * progress ** 3); // eases from fast to slow
+  };
+
+  card.addEventListener("click", finish);
+  tick();
+}
+
+/* =====================================================================
+   Import / export (compatible with the desktop app's lists.json)
+   ===================================================================== */
+
+function openGalleryMenu() {
+  openSheet("Selector", (sheet, close) => {
+    sheet.append(
+      el("div", { class: "stack" },
+        el("button", { class: "btn block", text: "Import lists.json", onclick: () => { close(); importFile(); } }),
+        el("button", { class: "btn secondary block", text: "Export backup", onclick: () => { close(); exportFile(); } })),
+      el("p", { class: "hint", text:
+        "Your lists are saved on this device only. Import merges lists by ID: a list with the same ID is replaced, and new ones are added. Export now and then to keep a backup, or to move your lists to another device." }),
+    );
+  });
+}
+
+function importFile() {
+  const input = document.getElementById("file-input");
+  input.value = "";
+  input.onchange = async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    let incoming;
+    try { incoming = parseData(JSON.parse(await file.text())); }
+    catch (e) { return toast("That file isn't valid JSON."); }
+    if (!incoming.length) return toast("No lists found in that file.");
+    if (!confirm(`Import ${incoming.length} list${incoming.length === 1 ? "" : "s"}? Lists with the same ID will be replaced.`)) return;
+    for (const l of incoming) {
+      const at = lists.findIndex((x) => x.id === l.id);
+      if (at >= 0) lists[at] = l; else lists.push(l);
+    }
+    commit();
+    toast(`Imported ${incoming.length} list${incoming.length === 1 ? "" : "s"}`);
+  };
+  input.click();
+}
+
+async function exportFile() {
+  const json = JSON.stringify({ version: 1, lists }, null, 2);
+  const file = new File([json], "lists.json", { type: "application/json" });
+  const touch = matchMedia("(pointer: coarse)").matches;
+  if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "Selector lists" }); } catch (e) { /* cancelled */ }
+    return;
+  }
+  const a = el("a", { href: URL.createObjectURL(file), download: "lists.json" });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* =====================================================================
+   Home-screen icon (drawn at runtime so this stays one file)
+   ===================================================================== */
+
+function drawIcon() {
+  const size = 180;
+  const c = el("canvas", { width: size, height: size });
+  const g = c.getContext("2d");
+  g.fillStyle = "#FF6B6B"; g.fillRect(0, 0, size, size);
+  const dots = [["#FFD166", 58, 62], ["#1B9AAA", 122, 62], ["#FFFDF7", 58, 122], ["#9AD9E8", 122, 122]];
+  for (const [color, x, y] of dots) {
+    g.beginPath(); g.arc(x, y, 30, 0, Math.PI * 2);
+    g.fillStyle = color; g.fill();
+    g.lineWidth = 7; g.strokeStyle = "#263238"; g.stroke();
+  }
+  const url = c.toDataURL("image/png");
+  document.getElementById("touch-icon").href = url;
+  document.getElementById("favicon").href = url;
+}
+
+/* =====================================================================
+   Boot
+   ===================================================================== */
+
+drawIcon();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+history.replaceState(null, "");
+save();
+render();
+</script>
+</body>
+</html>
